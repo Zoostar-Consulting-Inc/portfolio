@@ -1,0 +1,100 @@
+@startuml
+title PortfolioCrudController - Sequence Flow
+
+actor Client
+participant "PortfolioCrudController" as Controller
+participant "Utils" as Utils
+participant "PortfolioManager" as Manager
+participant "PositionSummaryResponseSupplier" as SummarySupplier
+participant "PortfolioDetailResponseSupplier" as DetailSupplier
+participant "PositionEntityResponseSupplier" as EntitySupplier
+participant "UpdatePositionDetailRequestSupplier" as UpdateSupplier
+
+== Summary (GET /summary) ==
+Client -> Controller: GET /summary?ticker={ticker}
+activate Controller
+Controller -> Utils: getCurrentSubject()
+activate Utils
+Utils --> Controller: subject
+deactivate Utils
+Controller -> Manager: retrievePositionsByTickerForUser(subject, ticker)
+activate Manager
+Manager --> Controller: List<PositionEntity> positions
+deactivate Manager
+Controller -> SummarySupplier: new(positions)
+activate SummarySupplier
+SummarySupplier -> SummarySupplier: get()
+SummarySupplier --> Controller: PositionSummaryResponse
+deactivate SummarySupplier
+Controller --> Client: 200 OK (PositionSummaryResponse)
+deactivate Controller
+
+== Detail (GET /detail) ==
+Client -> Controller: GET /detail?ticker={ticker}
+activate Controller
+Controller -> Utils: getCurrentSubject()
+activate Utils
+Utils --> Controller: subject
+deactivate Utils
+Controller -> Manager: retrievePositionsByTickerForUser(subject, ticker)
+activate Manager
+Manager --> Controller: List<PositionEntity> positions
+deactivate Manager
+Controller -> DetailSupplier: new(positions)
+activate DetailSupplier
+DetailSupplier -> DetailSupplier: get()
+DetailSupplier --> Controller: Map<String, List<PositionDetailResponse>>
+deactivate DetailSupplier
+Controller --> Client: 200 OK (Map<String, List<PositionDetailResponse>>)
+deactivate Controller
+
+== Update (PUT /update) ==
+Client -> Controller: PUT /update (PositionResponse request)
+activate Controller
+Controller -> Utils: getCurrentSubject()
+activate Utils
+Utils --> Controller: subject
+deactivate Utils
+Controller -> UpdateSupplier: new(subject, request)
+activate UpdateSupplier
+UpdateSupplier -> Manager: update(UpdatePositionDetailRequest)
+activate Manager
+Manager --> Controller: PositionEntity updatedEntity
+deactivate Manager
+UpdateSupplier --> Controller: request/aux data (constructed)
+deactivate UpdateSupplier
+Controller -> EntitySupplier: new(updatedEntity)
+activate EntitySupplier
+EntitySupplier -> EntitySupplier: get()
+EntitySupplier --> Controller: PositionResponse
+deactivate EntitySupplier
+Controller --> Client: 200 OK (PositionResponse)
+deactivate Controller
+
+== Delete (DELETE /delete) ==
+Client -> Controller: DELETE /delete?positionId={positionId}
+activate Controller
+Controller -> Utils: getCurrentSubject()
+activate Utils
+Utils --> Controller: subject
+deactivate Utils
+Controller -> Manager: delete(subject, positionId)
+activate Manager
+Manager --> Controller: List<PositionEntity> remainingPositions
+deactivate Manager
+Controller -> DetailSupplier: new(remainingPositions)
+activate DetailSupplier
+DetailSupplier -> DetailSupplier: get()
+DetailSupplier --> Controller: Map<String, List<PositionDetailResponse>>
+deactivate DetailSupplier
+Controller --> Client: 200 OK (Map<String, List<PositionDetailResponse>>)
+deactivate Controller
+
+note over Controller,Manager
+This diagram models the high-level flow implemented
+in src/main/java/.../PortfolioCrudController.java.
+Suppliers are simple adapters that convert service
+entities into API response DTOs.
+end note
+
+@enduml
