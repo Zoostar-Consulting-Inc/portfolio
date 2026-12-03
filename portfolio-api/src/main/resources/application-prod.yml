@@ -11,7 +11,7 @@ server:
 spring:
   data:
     mongodb:
-      uri: mongodb+srv://pratik_db_user:${portfolio.datasource.password}@cluster0.vy1xwq4.mongodb.net/portfolio?appName=Cluster0
+      uri: mongodb+srv://portfolio:${portfolio.datasource.password}@cluster0.vy1xwq4.mongodb.net/portfolio?appName=Cluster0
   security:
     oauth2:
       resourceserver:
