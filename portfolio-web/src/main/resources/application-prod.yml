@@ -1,0 +1,13 @@
+base-url:
+  portfolio-api: https://portfolio.apigator.net
+
+logging:
+  level:
+    root: info
+    '[com.zoostarinc]': trace
+    '[net.zoostar]': trace
+    '[org.springframework.web.client]': trace
+
+server:
+  forward-headers-strategy: framework
+

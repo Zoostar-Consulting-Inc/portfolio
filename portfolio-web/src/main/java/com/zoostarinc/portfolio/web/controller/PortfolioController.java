@@ -1,5 +1,6 @@
 package com.zoostarinc.portfolio.web.controller;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,15 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class PortfolioController {
 
+	@Value("${build.name}")
+	private String buildName;
+
+	@Value("${build.version}")
+	private String buildVersion;
+
+	@Value("${build.timestamp}")
+	private String buildTimestamp;
+
 	private final PortfolioApiService portfolioApiManager;
 
 	/**
@@ -36,6 +46,10 @@ public class PortfolioController {
 		
 		var value = portfolioApiManager.getPortfolioSummary(null);
 		log.info("Response: {}", value);
+		
+		var version = new StringBuilder(buildVersion).append(".").append(buildName).append(".").append(buildTimestamp).toString();
+		log.info("version: {}", version);
+		model.addAttribute("version", version);
 		
 		model.addAttribute("message", "Hello " + user.getGivenName() + ", welcome to your portfolio dashboard!");
 		model.addAttribute("response", value);
